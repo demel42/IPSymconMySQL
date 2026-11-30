@@ -10,6 +10,7 @@
   - CHANGELOG.md eingeführt (Versions-Historie aus README.md ausgelagert)
   - update submodule CommonStubs
     - Fix: GetArrayElem() liefert bei fehlendem Pfad den Default
+    - GitHub-Action und Submodul .style entfernt
 
 - 1.16 @ 11.05.2026 15:02
   - Fix: Änderung von deprecated php code
