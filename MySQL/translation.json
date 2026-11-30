@@ -9,6 +9,10 @@
 			"Password must be specified": "Passwort muss angegeben werden",
 			"Database must be specified": "Datenbank muss angegeben werden",
 
+			"__function__": "TestConnection",
+			"Current timestamp on database server is %s": "Aktueller Zeitpunkt auf dem Datenbank-Server ist %s",
+			"differs from local time by %d seconds": "weicht um %d Sekunden von der lokalen Zeit ab",
+
 			"__elements__": "",
 			"Server": "Server",
 			"Port": "Port",

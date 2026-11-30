@@ -27,7 +27,7 @@ class MySQL extends IPSModule
         parent::Create();
 
         $this->RegisterPropertyString('server', '');
-        $this->RegisterPropertyInteger('port', '3306');
+        $this->RegisterPropertyInteger('port', 3306);
         $this->RegisterPropertyString('user', '');
         $this->RegisterPropertyString('password', '');
         $this->RegisterPropertyString('database', '');
@@ -173,17 +173,16 @@ class MySQL extends IPSModule
 
     private function TestConnection()
     {
-        $rows = $this->ExecuteSimple('select now() as now');
-        if ($rows && isset($rows[0]->now)) {
-            $now = strtotime($rows[0]->now);
+        // UNIX_TIMESTAMP() ist unabhängig von der Zeitzone der Datenbank-Session
+        $rows = $this->ExecuteSimple('select UNIX_TIMESTAMP() as now');
+        if (is_array($rows) && isset($rows[0]->now)) {
+            $now = (int) $rows[0]->now;
             $tstamp = date('d.m.Y H:i:s', $now);
+            $msg = sprintf($this->Translate('Current timestamp on database server is %s'), $tstamp);
             $n = $now - time();
             if (abs($n) > 1) {
-                $msg = ', differ from localtime ' . $n . 'sec';
-            } else {
-                $msg = '';
+                $msg .= ', ' . sprintf($this->Translate('differs from local time by %d seconds'), $n);
             }
-            $msg = 'current timestamp on database-server is ' . $tstamp . $msg;
             $this->PopupMessage($msg);
             $this->MaintainStatus(IS_ACTIVE);
         } else {
@@ -201,10 +200,16 @@ class MySQL extends IPSModule
 
         $this->SendDebug(__FUNCTION__, 'open database ' . $database . '@' . $server . ':' . $port . '(user=' . $user . ')', 0);
 
-        $dbHandle = new mysqli($server, $user, $password, $database, $port);
-        if ($dbHandle->connect_errno) {
-            $this->SendDebug(__FUNCTION__, " => can't open database", 0);
-            echo "can't open database " . $database . '@' . $server . ': ' . $dbHandle->connect_error . "\n";
+        // seit PHP 8.1 wirft mysqli im Fehlerfall standardmäßig eine mysqli_sql_exception
+        try {
+            $dbHandle = new mysqli($server, $user, $password, $database, $port);
+            $err = $dbHandle->connect_errno ? $dbHandle->connect_error : '';
+        } catch (mysqli_sql_exception $e) {
+            $err = $e->getMessage();
+        }
+        if ($err != '') {
+            $this->SendDebug(__FUNCTION__, " => can't open database: " . $err, 0);
+            echo "can't open database " . $database . '@' . $server . ': ' . $err . "\n";
 
             return false;
         }
@@ -216,7 +221,19 @@ class MySQL extends IPSModule
 
     public function Close(object $dbHandle)
     {
-        if ($dbHandle && $dbHandle->close() == false) {
+        if ($dbHandle instanceof mysqli == false) {
+            echo "unable to close database: invalid database-handle\n";
+
+            return false;
+        }
+
+        try {
+            $ok = $dbHandle->close();
+        } catch (mysqli_sql_exception|Error $e) {
+            $this->SendDebug(__FUNCTION__, ' => unable to close: ' . $e->getMessage(), 0);
+            $ok = false;
+        }
+        if ($ok == false) {
             echo "unable to close database\n";
 
             return false;
@@ -227,48 +244,55 @@ class MySQL extends IPSModule
 
     public function ExecuteSimple(string $statement)
     {
-        $server = $this->ReadPropertyString('server');
-        $database = $this->ReadPropertyString('database');
-
         $dbHandle = $this->Open();
-
         if ($dbHandle == false) {
-            return $dbHandle;
+            return false;
         }
 
         $ret = $this->Query($dbHandle, $statement);
+
+        $this->Close($dbHandle);
 
         return $ret;
     }
 
     public function Query(object $dbHandle, string $statement)
     {
+        if ($dbHandle instanceof mysqli == false) {
+            echo 'unable to execute statement "' . $statement . "\": invalid database-handle\n";
+
+            return false;
+        }
+
         $server = $this->ReadPropertyString('server');
         $database = $this->ReadPropertyString('database');
 
-        if ($dbHandle == false) {
-            echo 'unable to execute statement "' . $statement . "\": invalid database-handle\n";
-
-            return $dbHandle;
-        }
-
         $this->SendDebug(__FUNCTION__, 'query "' . $statement . '" on ' . $database . '@' . $server, 0);
-        $res = $dbHandle->query($statement);
-        if ($res == false) {
-            $this->SendDebug(__FUNCTION__, ' => unable to query', 0);
-            echo 'unable to execute statement "' . $statement . '": ' . $dbHandle->error . "\n";
 
-            return $res;
+        // seit PHP 8.1 wirft mysqli im Fehlerfall standardmäßig eine mysqli_sql_exception
+        try {
+            $res = $dbHandle->query($statement);
+            $err = $res === false ? $dbHandle->error : '';
+        } catch (mysqli_sql_exception|Error $e) {
+            $res = false;
+            $err = $e->getMessage();
+        }
+        if ($res === false) {
+            $this->SendDebug(__FUNCTION__, ' => unable to query: ' . $err, 0);
+            echo 'unable to execute statement "' . $statement . '": ' . $err . "\n";
+
+            return false;
         }
 
-        if (!isset($res->num_rows)) {
-            return $res;
+        // update / insert / delete o. ä.
+        if ($res === true) {
+            return true;
         }
 
         $this->SendDebug(__FUNCTION__, ' => got ' . $res->num_rows . ' rows', 0);
 
         $rows = [];
-        while ($row = $res->fetch_object()) {
+        while (is_object($row = $res->fetch_object())) {
             $rows[] = $row;
         }
         $res->close();
