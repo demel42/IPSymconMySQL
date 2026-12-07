@@ -1,5 +1,11 @@
 # Versions-Historie
 
+- 1.17.1 @ 07.12.2026 11:23
+  - update submodule CommonStubs
+    - MaskSecrets(), optional unmaskierte Ausgabe im Panel „Information“
+    - GetOAuthState(), CheckOAuthState(), ClearOAuthState(), UnregisterOAuth()
+    - Fix UnregisterHook()
+
 - 1.17 @ 30.11.2026 13:49
   - Fix: Datenbankfehler (Verbindung, Abfrage) werden wieder abgefangen (seit PHP 8.1 wirft mysqli Exceptions), Verbindungstest setzt dann den Status korrekt
   - Fix: MySQL_ExecuteSimple() schließt die Datenbankverbindung nach der Abfrage
