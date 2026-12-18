@@ -4,9 +4,9 @@
 	"name": "MySQL-Access",
 	"url": "https://github.com/demel42/IPSymconMySQL",
 	"compatibility": {
-		"version": "6.2"
+		"version": "8.0"
 	},
-	"version": "1.17.1",
-	"build": 67,
-	"date": 1796638993
+	"version": "1.18",
+	"build": 68,
+	"date": 1797603066
 }

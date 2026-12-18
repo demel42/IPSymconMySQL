@@ -1,5 +1,13 @@
 # Versions-Historie
 
+- 1.18 @ 18.12.2026 15:11
+  - Änderung: Konfigurationsformular: Modul-Informationen und Ressourcenverbrauch im Experten-Bereich, Version in der Kopfzeile
+  - Änderung: Mindestversion Symcon 8.0
+  - update submodule CommonStubs
+    - Darstellungen statt Variablenprofilen
+    - Formular: Panel „Protokollierung und Debug“, Modul-Informationen als Dialog und auch im Debug
+    - bestehende Instanzen behalten beim Update die Variablenprofile (über `Migrate()`)
+
 - 1.17.1 @ 07.12.2026 11:23
   - update submodule CommonStubs
     - MaskSecrets(), optional unmaskierte Ausgabe im Panel „Information“
