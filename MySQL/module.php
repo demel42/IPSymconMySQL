@@ -5,12 +5,12 @@ declare(strict_types=1);
 require_once __DIR__ . '/../libs/common.php';
 require_once __DIR__ . '/../libs/local.php';
 
-class MySQL extends IPSModule
+class MySQL extends IPSModuleStrict
 {
     use MySQL\StubsCommonLib;
     use MySQLLocalLib;
 
-    public function __construct(string $InstanceID)
+    public function __construct(int $InstanceID)
     {
         parent::__construct($InstanceID);
 
@@ -22,7 +22,7 @@ class MySQL extends IPSModule
         $this->CommonDestruct();
     }
 
-    public function Create()
+    public function Create(): void
     {
         parent::Create();
 
@@ -69,7 +69,7 @@ class MySQL extends IPSModule
         return $r;
     }
 
-    public function ApplyChanges()
+    public function ApplyChanges(): void
     {
         parent::ApplyChanges();
 
@@ -164,7 +164,7 @@ class MySQL extends IPSModule
         return $formActions;
     }
 
-    public function RequestAction($ident, $value)
+    public function RequestAction(string $ident, mixed $value): void
     {
         if ($this->CommonRequestAction($ident, $value)) {
             return;
@@ -198,7 +198,7 @@ class MySQL extends IPSModule
         }
     }
 
-    public function Open()
+    public function Open(): mysqli|false
     {
         $server = $this->ReadPropertyString('server');
         $port = $this->ReadPropertyInteger('port');
@@ -227,7 +227,7 @@ class MySQL extends IPSModule
         return $dbHandle;
     }
 
-    public function Close(object $dbHandle)
+    public function Close(object $dbHandle): bool
     {
         if ($dbHandle instanceof mysqli == false) {
             echo "unable to close database: invalid database-handle\n";
@@ -250,7 +250,7 @@ class MySQL extends IPSModule
         return true;
     }
 
-    public function ExecuteSimple(string $statement)
+    public function ExecuteSimple(string $statement): array|bool
     {
         $dbHandle = $this->Open();
         if ($dbHandle == false) {
@@ -264,7 +264,7 @@ class MySQL extends IPSModule
         return $ret;
     }
 
-    public function Query(object $dbHandle, string $statement)
+    public function Query(object $dbHandle, string $statement): array|bool
     {
         if ($dbHandle instanceof mysqli == false) {
             echo 'unable to execute statement "' . $statement . "\": invalid database-handle\n";
