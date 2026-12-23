@@ -117,16 +117,14 @@ class MySQL extends IPSModuleStrict
             'type'    => 'ValidationTextBox',
             'caption' => 'User',
         ];
-        $formElements[] = [
-            'name'    => 'password',
-            'type'    => 'PasswordTextBox',
-            'caption' => 'Password'
-        ];
+        $formElements[] = $this->GetSecretFormItem('password', 'Password');
         $formElements[] = [
             'name'    => 'database',
             'type'    => 'ValidationTextBox',
             'caption' => 'Database',
         ];
+
+        $formElements = array_merge($formElements, $this->GetLoggingDebugFormElements());
 
         return $formElements;
     }
@@ -148,15 +146,6 @@ class MySQL extends IPSModuleStrict
             'type'    => 'Button',
             'caption' => 'Test connection',
             'onClick' => 'IPS_RequestAction(' . $this->InstanceID . ', "TestConnection", "");',
-        ];
-
-        $formActions[] = [
-            'type'     => 'ExpansionPanel',
-            'caption'  => 'Expert area',
-            'expanded' => false,
-            'items'    => [
-                $this->GetInformationFormItem(),
-            ],
         ];
 
         $formActions[] = $this->GetReferencesFormAction();

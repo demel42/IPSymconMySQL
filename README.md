@@ -77,15 +77,16 @@ analog zu _MySQL_ExecuteSimple_, jedoch wird der _dbHandle_ übergeben.
 | Server      | string  |              | Hostname / IP-Adresse des Datenbank-Servers |
 | Port        | integer | 3306         | Port, unter dem der Datenbank-Server kommuniziert |
 | Benutzer    | string  |              | Datenbank-Benutzer |
-| Passwort    | string  |              | Passwort des Datenbank-Benutzers |
+| Passwort    | string  |              | Passwort des Datenbank-Benutzers; verdeckt, mit _einblenden_ lesbar |
 | Datenbank   | string  |              | zu benutzende Datenbank |
 
 ### Schaltflächen
 
+Im Panel _Protokollierung und Debug_ stehen die Schaltflächen _Modul-Informationen_ und _Ressourcenverbrauch_.
+
 | Bezeichnung     | Beschreibung |
 | :-------------- | :----------- |
 | Verbindungstest | Testet die Datenbankverbindung |
-| Experten-Bereich | Modul-Informationen, Ressourcenverbrauch |
 
 ## 6. Anhang
 

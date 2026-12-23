@@ -3,13 +3,13 @@
 		"de": {
 			"MySQL": "MySQL",
 
-			"__function__": "CheckConfiguration",
+			"__function: CheckConfiguration__": "",
 			"Server must be specified": "Server muss angegeben werden",
 			"User must be specified": "Benutzer muss angegeben werden",
 			"Password must be specified": "Passwort muss angegeben werden",
 			"Database must be specified": "Datenbank muss angegeben werden",
 
-			"__function__": "TestConnection",
+			"__function: TestConnection__": "",
 			"Current timestamp on database server is %s": "Aktueller Zeitpunkt auf dem Datenbank-Server ist %s",
 			"differs from local time by %d seconds": "weicht um %d Sekunden von der lokalen Zeit ab",
 
